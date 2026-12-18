@@ -24,4 +24,6 @@ async function bootstrap() {
 }
 await bootstrap();
 
-//1:05:41
+//npm install class-validator class-transformer
+//npm i --save @nestjs/config
+//npm install zod
