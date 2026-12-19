@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { APP_LOGGER, AppModule, ObserveInstrument } from './app.module.js';
 import { Logger, ValidationPipe, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -15,6 +16,15 @@ async function bootstrap() {
   //The ValidationPipe can be configured with various options, such as enabling or disabling validation, enabling or disabling transformation, and customizing error messages. It can be applied globally to all routes or selectively to specific routes or controllers.
 
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' }); //Purpose of using enableVersioning is to enable API versioning in the application. It allows us to define different versions of the API and handle requests based on the specified version. In this case, we are using URI versioning, which means that the version will be specified in the URL path. For example, if we have a route '/jobs' and we want to create a version 1 of the API, we can define the route as '/v1/jobs'. This helps to manage changes and updates to the API without breaking existing clients that rely on older versions.
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Developer Job board API')
+    .setDescription('The Developer Job board API description')
+    .setVersion('1.0')
+    .build();
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('api/docs', app, document); //Purpose of using SwaggerModule is to generate API documentation for the application. It provides a user-friendly interface to explore and test the API endpoints. In this case, we are setting up the Swagger documentation at the route '/api/docs'. This allows developers and users to easily access the API documentation and understand how to interact with the API endpoints.
+
   const configService = app.get(ConfigService); // Retrieve the ConfigService instance. Purpose of using ConfigService is to access the configuration values defined in the application. It allows us to retrieve environment variables and other configuration settings that are needed for the application to run properly. In this case, we are using ConfigService to retrieve the PORT value from the environment variables.
   const PORT = configService.getOrThrow<number>('PORT'); // Purpose of using getOrThrow method is to retrieve the value of the PORT environment variable from the configuration. If the PORT variable is not defined, it will throw an error and prevent the application from starting. This ensures that the application has a valid PORT value to listen on and avoids potential issues with undefined or invalid values.
   await app.listen(PORT);
@@ -24,6 +34,14 @@ async function bootstrap() {
 }
 await bootstrap();
 
+//nest g module jobs
+//nest g controller jobs
+//nest g service jobs
 //npm install class-validator class-transformer
 //npm i --save @nestjs/config
 //npm install zod
+//npm install --save @nestjs/swagger
+//Swagger Link
+//http://localhost:3000/api/docs.
+//TypeORM part we have skipped here - with PostGreSQL database. We can add it later if needed.
+//Check the video link for that. https://www.youtube.com/watch?v=NcTp5FH8ZYM - 5:20:35

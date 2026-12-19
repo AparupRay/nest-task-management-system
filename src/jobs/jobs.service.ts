@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Job } from './job.js';
 import { CreateJobDto } from './dto/create-job.dto.js';
+import { UpdateJobDto } from './dto/update-job.dto.js';
 
 @Injectable()
 export class JobsService {
@@ -30,7 +31,7 @@ export class JobsService {
     return this.jobs.filter((job) => job.company === company);
   }
 
-  findOne(id?: number): Job {
+  findOne(id: number): Job {
     const job = this.jobs.find((job) => job.id === id);
 
     if (!job) {
@@ -45,5 +46,40 @@ export class JobsService {
     const job = { id: this.nextId++, title, company, description };
     this.jobs.push(job);
     return job;
+  }
+
+  replace(
+    id: number,
+    { title, company, description }: CreateJobDto,
+  ): Job {
+    const job = this.findOne(id);
+    Object.assign(job, { title, company, description });
+    return job;
+  }
+
+  update(id: number, updateJobDto: UpdateJobDto): Job {
+    const job = this.findOne(id);
+
+    if (updateJobDto.title !== undefined) {
+      job.title = updateJobDto.title;
+    }
+    if (updateJobDto.company !== undefined) {
+      job.company = updateJobDto.company;
+    }
+    if (updateJobDto.description !== undefined) {
+      job.description = updateJobDto.description;
+    }
+
+    return job;
+  }
+
+  remove(id: number): void {
+    const index = this.jobs.findIndex((job) => job.id === id);
+
+    if (index === -1) {
+      throw new NotFoundException('Job is not found');
+    }
+
+    this.jobs.splice(index, 1);
   }
 }
